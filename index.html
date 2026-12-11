@@ -737,8 +737,18 @@
 
             <div class="row">
                 <div class="form-group">
-                    <label>Tax Rate (CGST/SGST each) %</label>
-                    <input type="number" id="taxRate" value="9" step="0.1">
+                    <label>CGST Rate %</label>
+                    <input type="number" id="taxCgst" value="9" step="0.1">
+                </div>
+                <div class="form-group">
+                    <label>SGST Rate %</label>
+                    <input type="number" id="taxSgst" value="9" step="0.1">
+                </div>
+            </div>
+            <div class="row">
+                <div class="form-group">
+                    <label>IGST Rate %</label>
+                    <input type="number" id="taxIgst" value="0" step="0.1">
                 </div>
                 <div class="form-group">
                     <label>Round Off (₹)</label>
@@ -814,6 +824,7 @@
                 <div class="summary-row"><span>Total Taxable Value</span><span id="previewTaxable">0.00</span></div>
                 <div class="summary-row"><span>CGST (<span id="previewCgstRate">9</span>%)</span><span id="previewCgst">0.00</span></div>
                 <div class="summary-row"><span>SGST (<span id="previewSgstRate">9</span>%)</span><span id="previewSgst">0.00</span></div>
+                <div class="summary-row" id="previewIgstRow" style="display:none;"><span>IGST (<span id="previewIgstRate">0</span>%)</span><span id="previewIgst">0.00</span></div>
                 <div class="summary-row"><span>Round Off</span><span id="previewRoundOff">0.00</span></div>
                 <div class="summary-row total"><span>TOTAL ESTIMATE</span><span id="previewTotal">₹0.00</span></div>
                 <div class="cash-note">
@@ -909,7 +920,10 @@
                     document.getElementById('clientPhone').value = data.clientPhone || '';
                     document.getElementById('clientAddress').value = data.clientAddress || '';
                     document.getElementById('projectLocation').value = data.projectLocation || '';
-                    document.getElementById('taxRate').value = data.taxRate || 9;
+                    const legacyTaxRate = (data.taxRate !== undefined && data.taxRate !== '') ? parseFloat(data.taxRate) : 9;
+                    document.getElementById('taxCgst').value = (data.taxCgst !== undefined && data.taxCgst !== '') ? data.taxCgst : legacyTaxRate;
+                    document.getElementById('taxSgst').value = (data.taxSgst !== undefined && data.taxSgst !== '') ? data.taxSgst : legacyTaxRate;
+                    document.getElementById('taxIgst').value = (data.taxIgst !== undefined && data.taxIgst !== '') ? data.taxIgst : 0;
                     document.getElementById('roundOff').value = data.roundOff || 0;
                     document.getElementById('specialNotes').value = data.specialNotes || '';
                     document.getElementById('includeTerms').checked = data.includeTerms !== false;
@@ -925,7 +939,9 @@
                 validUntil: document.getElementById('validUntil').value, poNumber: document.getElementById('poNumber').value,
                 clientName: document.getElementById('clientName').value, clientGst: document.getElementById('clientGst').value,
                 clientPhone: document.getElementById('clientPhone').value, clientAddress: document.getElementById('clientAddress').value,
-                projectLocation: document.getElementById('projectLocation').value, taxRate: document.getElementById('taxRate').value,
+                projectLocation: document.getElementById('projectLocation').value,
+                taxCgst: document.getElementById('taxCgst').value, taxSgst: document.getElementById('taxSgst').value,
+                taxIgst: document.getElementById('taxIgst').value,
                 roundOff: document.getElementById('roundOff').value, specialNotes: document.getElementById('specialNotes').value,
                 includeTerms: document.getElementById('includeTerms').checked, termsContent: document.getElementById('termsContent').value
             };
@@ -1013,16 +1029,22 @@
             });
             if(tbody.children.length===0) tbody.innerHTML = '<tr><td colspan="7" class="text-center">No items added</td></tr>';
             
-            let taxRate = parseFloat(document.getElementById('taxRate').value) || 0;
-            let cgst = taxable * taxRate / 100;
-            let sgst = taxable * taxRate / 100;
+            let cgstRate = parseFloat(document.getElementById('taxCgst').value) || 0;
+            let sgstRate = parseFloat(document.getElementById('taxSgst').value) || 0;
+            let igstRate = parseFloat(document.getElementById('taxIgst').value) || 0;
+            let cgst = taxable * cgstRate / 100;
+            let sgst = taxable * sgstRate / 100;
+            let igst = taxable * igstRate / 100;
             let roundOff = parseFloat(document.getElementById('roundOff').value) || 0;
-            let total = taxable + cgst + sgst + roundOff;
+            let total = taxable + cgst + sgst + igst + roundOff;
             document.getElementById('previewTaxable').innerText = formatCurrency(taxable);
-            document.getElementById('previewCgstRate').innerText = taxRate;
-            document.getElementById('previewSgstRate').innerText = taxRate;
+            document.getElementById('previewCgstRate').innerText = cgstRate;
+            document.getElementById('previewSgstRate').innerText = sgstRate;
             document.getElementById('previewCgst').innerText = formatCurrency(cgst);
             document.getElementById('previewSgst').innerText = formatCurrency(sgst);
+            document.getElementById('previewIgstRate').innerText = igstRate;
+            document.getElementById('previewIgst').innerText = formatCurrency(igst);
+            document.getElementById('previewIgstRow').style.display = igstRate > 0 ? '' : 'none';
             document.getElementById('previewRoundOff').innerText = formatCurrency(roundOff);
             document.getElementById('previewTotal').innerHTML = '₹'+formatCurrency(total);
             
@@ -1103,7 +1125,9 @@
                 document.getElementById('clientPhone').value = '';
                 document.getElementById('clientAddress').value = '';
                 document.getElementById('projectLocation').value = '';
-                document.getElementById('taxRate').value = 9;
+                document.getElementById('taxCgst').value = 9;
+                document.getElementById('taxSgst').value = 9;
+                document.getElementById('taxIgst').value = 0;
                 document.getElementById('roundOff').value = 0;
                 document.getElementById('specialNotes').value = '';
                 document.getElementById('includeTerms').checked = true;
@@ -1117,7 +1141,7 @@
         document.getElementById('updatePreviewBtn').addEventListener('click', updatePreview);
         document.getElementById('updatePreviewBtn2').addEventListener('click', updatePreview);
         
-        const inputs = ['estNo','estDate','validUntil','poNumber','clientName','clientGst','clientPhone','clientAddress','projectLocation','taxRate','roundOff','specialNotes','termsContent'];
+        const inputs = ['estNo','estDate','validUntil','poNumber','clientName','clientGst','clientPhone','clientAddress','projectLocation','taxCgst','taxSgst','taxIgst','roundOff','specialNotes','termsContent'];
         inputs.forEach(id => { document.getElementById(id)?.addEventListener('input', updatePreview); });
         document.getElementById('includeTerms')?.addEventListener('change', updatePreview);
         
