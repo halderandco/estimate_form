@@ -684,7 +684,7 @@
             <div class="row">
                 <div class="form-group">
                     <label>Estimate Number</label>
-                    <input type="text" id="estNo" placeholder="HAL/EST/001">
+                    <input type="text" id="estNo" placeholder="HAL/EST/001" readonly style="background:#f3f4f2; cursor:default;">
                 </div>
                 <div class="form-group">
                     <label>Estimate Date</label>
@@ -694,11 +694,14 @@
             <div class="row">
                 <div class="form-group">
                     <label>Valid Until</label>
-                    <input type="date" id="validUntil">
+                    <input type="date" id="validUntil" readonly style="background:#f3f4f2; cursor:default;">
                 </div>
                 <div class="form-group">
                     <label>PO Number</label>
-                    <input type="text" id="poNumber" placeholder="Purchase Order No.">
+                    <div style="display:flex; gap:8px; align-items:stretch;">
+                        <input type="text" id="poNumber" placeholder="Purchase Order No. (optional)" style="flex:1; min-width:0;">
+                        <button type="button" class="btn btn-secondary" id="generatePoBtn" title="Auto-generate next PO number" style="padding:10px 12px; white-space:nowrap;"><i class="fas fa-magic"></i> Auto</button>
+                    </div>
                 </div>
             </div>
             <div class="form-group">
@@ -891,9 +894,86 @@
         // ---------- DATA ----------
         let items = [{ slNo:1, name:"", hsn:"", qty:1, price:0, unit:"Pcs", total:0 }];
         let logoDataUrl = null;
+
+        // ---------- Sequential numbering & date automation ----------
+        const COUNTERS_KEY = 'halder_estimate_counters';
+        let counters = { estSeq: 0, poSeq: 0 };
+
+        function loadCounters() {
+            try {
+                const raw = localStorage.getItem(COUNTERS_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    return {
+                        estSeq: Number.isFinite(Number(parsed.estSeq)) ? Number(parsed.estSeq) : 0,
+                        poSeq: Number.isFinite(Number(parsed.poSeq)) ? Number(parsed.poSeq) : 0
+                    };
+                }
+            } catch (e) { /* ignore corrupt data */ }
+            return { estSeq: 0, poSeq: 0 };
+        }
+        function saveCounters() {
+            try { localStorage.setItem(COUNTERS_KEY, JSON.stringify(counters)); } catch (e) { /* ignore */ }
+        }
+        function padSeq(n) { return String(n).padStart(3, '0'); }
+        function nextEstimateNumber() {
+            counters.estSeq += 1;
+            saveCounters();
+            return 'HAL/EST/' + padSeq(counters.estSeq);
+        }
+        function nextPONumber() {
+            counters.poSeq += 1;
+            saveCounters();
+            return 'HAL/PO/' + padSeq(counters.poSeq);
+        }
+        function syncEstimateCounter(value) {
+            const m = /^HAL\/EST\/(\d+)$/.exec((value || '').trim());
+            if (!m) return;
+            const n = parseInt(m[1], 10);
+            if (Number.isFinite(n) && n > counters.estSeq) { counters.estSeq = n; saveCounters(); }
+        }
+        function syncPOCounter(value) {
+            const m = /^HAL\/PO\/(\d+)$/.exec((value || '').trim());
+            if (!m) return;
+            const n = parseInt(m[1], 10);
+            if (Number.isFinite(n) && n > counters.poSeq) { counters.poSeq = n; saveCounters(); }
+        }
+        function toDateInputValue(d) {
+            const y = d.getFullYear();
+            const m = String(d.getMonth() + 1).padStart(2, '0');
+            const day = String(d.getDate()).padStart(2, '0');
+            return y + '-' + m + '-' + day;
+        }
+        function recalcValidUntil() {
+            const estInput = document.getElementById('estDate');
+            const validInput = document.getElementById('validUntil');
+            if (!estInput || !validInput) return;
+            const val = estInput.value;
+            if (!val) { validInput.value = ''; return; }
+            const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(val);
+            let d;
+            if (m) d = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+            else d = new Date(val);
+            if (isNaN(d.getTime())) { validInput.value = ''; return; }
+            d.setDate(d.getDate() + 30);
+            validInput.value = toDateInputValue(d);
+        }
+        function setNewEstimateDefaults() {
+            document.getElementById('estDate').value = toDateInputValue(new Date());
+            document.getElementById('estNo').value = nextEstimateNumber();
+            recalcValidUntil();
+        }
         
         // Helper functions
-        function formatDate(dateStr) { if(!dateStr) return ""; let d=new Date(dateStr); return d.toLocaleDateString('en-GB'); }
+        function formatDate(dateStr) {
+            if(!dateStr) return "";
+            let d;
+            const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dateStr);
+            if(m) d = new Date(Number(m[1]), Number(m[2])-1, Number(m[3]));
+            else d = new Date(dateStr);
+            if(isNaN(d.getTime())) return "";
+            return d.toLocaleDateString('en-GB');
+        }
         function formatCurrency(amt) { return amt.toLocaleString('en-IN', {minimumFractionDigits:2, maximumFractionDigits:2}); }
         function showToast(message, type='success') {
             let toastDiv = document.createElement('div');
@@ -996,6 +1076,7 @@
         
         // Update preview
         function updatePreview() {
+            recalcValidUntil();
             document.getElementById('previewEstNo').innerText = document.getElementById('estNo').value || 'HAL/EST/---';
             document.getElementById('previewDate').innerText = formatDate(document.getElementById('estDate').value) || '---';
             document.getElementById('previewValid').innerText = formatDate(document.getElementById('validUntil').value) || '---';
@@ -1112,13 +1193,8 @@
         });
         
         function resetAll() {
-            if(confirm('Reset all data? This will erase the current estimate.')) {
+            if(confirm('Reset all data? This will create a new estimate and erase the current one.')) {
                 items = [{ slNo:1, name:"", hsn:"", qty:1, price:0, unit:"Pcs", total:0 }];
-                let today = new Date().toISOString().split('T')[0];
-                let valid = new Date(); valid.setDate(valid.getDate()+30);
-                document.getElementById('estNo').value = '';
-                document.getElementById('estDate').value = today;
-                document.getElementById('validUntil').value = valid.toISOString().split('T')[0];
                 document.getElementById('poNumber').value = '';
                 document.getElementById('clientName').value = '';
                 document.getElementById('clientGst').value = '';
@@ -1132,9 +1208,10 @@
                 document.getElementById('specialNotes').value = '';
                 document.getElementById('includeTerms').checked = true;
                 document.getElementById('termsContent').value = "1. PRICE VALIDITY & FLUCTUATION: This estimate is valid for 30 days from the date of issue. All prices quoted are based on current market rates. Halder & Co. expressly reserves the right to revise prices if material costs change before order confirmation. Any price adjustment will be communicated in writing.\n\n2. PAYMENT: No credit shall be extended. 100% advance payment required to confirm order.\n\n3. DELIVERY: Subject to receipt of full payment and stock availability.\n\n4. TAXES: All prices are exclusive of GST. Tax invoice will be issued on full payment.\n\n5. CLAIMS: Any discrepancy must be reported within 48 hours of delivery.\n\n6. JURISDICTION: All disputes subject to Kolkata courts only.\n\n7. ACCEPTANCE: This is a quotation, not a contract. Orders are confirmed only on receipt of full payment.";
+                // Assign fresh estimate number + today's date + recalculated valid-until
+                setNewEstimateDefaults();
                 renderEditor(); updatePreview();
-                localStorage.removeItem('halder_estimate');
-                showToast('Estimate reset to default', 'info');
+                showToast('New estimate created: ' + document.getElementById('estNo').value, 'info');
             }
         }
         document.getElementById('resetForm').addEventListener('click', resetAll);
@@ -1144,6 +1221,22 @@
         const inputs = ['estNo','estDate','validUntil','poNumber','clientName','clientGst','clientPhone','clientAddress','projectLocation','taxCgst','taxSgst','taxIgst','roundOff','specialNotes','termsContent'];
         inputs.forEach(id => { document.getElementById(id)?.addEventListener('input', updatePreview); });
         document.getElementById('includeTerms')?.addEventListener('change', updatePreview);
+
+        // PO number auto-generation and counter synchronization
+        document.getElementById('generatePoBtn').addEventListener('click', () => {
+            const poInput = document.getElementById('poNumber');
+            if (poInput.value.trim()) {
+                showToast('PO Number already assigned. Clear the field to generate a new one.', 'info');
+                return;
+            }
+            const newPo = nextPONumber();
+            poInput.value = newPo;
+            updatePreview();
+            showToast('PO Number generated: ' + newPo);
+        });
+        document.getElementById('poNumber').addEventListener('input', (e) => {
+            syncPOCounter(e.target.value.trim());
+        });
         
         // Export functionality
         const exportModal = document.getElementById('exportModal');
@@ -1260,13 +1353,30 @@
             await generatePDF();
         });
         
-        if(!loadFromStorage()) {
-            let today = new Date().toISOString().split('T')[0];
-            let valid = new Date(); valid.setDate(valid.getDate()+30);
-            document.getElementById('estDate').value = today;
-            document.getElementById('validUntil').value = valid.toISOString().split('T')[0];
-            document.getElementById('estNo').value = 'HAL/EST/001';
+        // Initialize persistent counters and restore the saved estimate (if any)
+        counters = loadCounters();
+
+        const hadSaved = loadFromStorage();
+
+        if (hadSaved) {
+            // Reopened existing estimate — preserve assigned numbers
+            const savedEstNo = document.getElementById('estNo').value.trim();
+            if (savedEstNo) {
+                syncEstimateCounter(savedEstNo);
+            } else {
+                // Legacy/blank estimate number — assign a new one
+                document.getElementById('estNo').value = nextEstimateNumber();
+            }
+            const savedPoNo = document.getElementById('poNumber').value.trim();
+            if (savedPoNo) syncPOCounter(savedPoNo);
+        } else {
+            // Brand-new estimate — assign first sequential number and today's date
+            setNewEstimateDefaults();
         }
+
+        // Always derive Valid Until from Estimate Date
+        recalcValidUntil();
+
         renderEditor();
         updatePreview();
         setTimeout(() => showToast('Halder & Co. Estimate System Ready', 'info'), 1000);
