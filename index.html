@@ -353,7 +353,7 @@
         .items-editor-table {
             width: 100%;
             border-collapse: collapse;
-            min-width: 650px;
+            min-width: 780px;
         }
         .items-editor-table th {
             background: var(--bg);
@@ -406,6 +406,144 @@
         .add-item-btn:hover {
             background: #e9ecef;
             border-color: var(--primary-dark);
+        }
+
+        /* ============================================
+           ITEMS SECTION — HEADER BASED HIERARCHY
+           (ported from Urban Kutir reference)
+           ============================================ */
+        .items-editor-table tr.group-row td,
+        .items-editor-table tr.subtotal-row td,
+        .items-editor-table tr.grand-total-row td {
+            padding: 8px 6px;
+            border-bottom: 1px solid var(--border);
+        }
+        .items-editor-table tr.group-row td {
+            background: var(--bg);
+            border-top: 2px solid var(--primary);
+        }
+        .items-editor-table tr.subtotal-row td {
+            background: #fafaf8;
+        }
+        .items-editor-table tr.grand-total-row td {
+            background: var(--bg);
+            border-top: 2px solid var(--primary);
+            color: var(--primary);
+            font-weight: 700;
+            font-size: 13px;
+        }
+        .items-editor-table tr.group-row td.header-serial-cell {
+            text-align: center;
+            font-weight: 700;
+            color: var(--primary);
+            font-size: 13px;
+            background: var(--bg);
+            border-top: 2px solid var(--primary);
+        }
+        .group-header-content {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .group-title-input {
+            flex: 1 1 220px;
+            min-width: 160px;
+            padding: 6px 9px;
+            border: 1px dashed var(--primary);
+            border-radius: 4px;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--primary);
+            background: white;
+            font-family: inherit;
+            transition: var(--transition);
+        }
+        .group-title-input:focus {
+            border-color: var(--primary);
+            border-style: solid;
+            outline: none;
+            box-shadow: 0 0 0 2px rgba(31,61,43,0.1);
+        }
+        .group-title-input::placeholder {
+            color: #9aaa9e;
+            font-weight: 500;
+        }
+        .group-btn {
+            background: white;
+            border: 1px solid var(--border);
+            color: var(--text-medium);
+            padding: 5px 9px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            white-space: nowrap;
+            font-family: inherit;
+            transition: var(--transition);
+        }
+        .group-btn:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+        .group-btn.danger {
+            color: #dc3545;
+            border-color: #f0c8c2;
+        }
+        .group-btn.danger:hover {
+            background: #fdf1ef;
+            border-color: #dc3545;
+        }
+        .subtotal-label {
+            text-align: right;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-medium);
+        }
+        .subtotal-value {
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--primary);
+        }
+        .section-actions {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-top: 8px;
+        }
+        .section-actions .add-item-btn {
+            flex: 1 1 190px;
+            width: auto;
+            margin-top: 0;
+            justify-content: center;
+        }
+
+        /* Preview: hierarchy rows */
+        tr.est-group-row td {
+            background: var(--bg);
+            color: var(--primary);
+            font-weight: 700;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+            border-top: 1px solid var(--primary);
+        }
+        tr.est-subtotal-row td {
+            background: #fafaf8;
+            color: var(--text-medium);
+            font-weight: 600;
+            font-size: 11.5px;
+        }
+        tr.est-grand-total-row td {
+            background: var(--bg);
+            color: var(--primary);
+            font-weight: 700;
+            font-size: 12px;
+            border-top: 1px solid var(--primary);
+            border-bottom: 1px solid var(--primary);
         }
 
         /* Preview styles (estimate) */
@@ -684,7 +822,7 @@
             <div class="row">
                 <div class="form-group">
                     <label>Estimate Number</label>
-                    <input type="text" id="estNo" placeholder="HAL/EST/001" readonly style="background:#f3f4f2; cursor:default;">
+                    <input type="text" id="estNo" placeholder="HAL/EST/001">
                 </div>
                 <div class="form-group">
                     <label>Estimate Date</label>
@@ -731,11 +869,25 @@
                 <h3 class="panel-title" style="font-size: 20px;">Items</h3>
                 <div class="items-table-container">
                     <table class="items-editor-table">
-                        <thead><tr><th>SL</th><th>Description</th><th>HSN/SAC</th><th>Qty</th><th>Rate (₹)</th><th>Unit</th><th>Amount (₹)</th><th></th></tr></thead>
+                        <thead>
+                            <tr>
+                                <th width="45">SL No</th>
+                                <th>Description of Work/Materials</th>
+                                <th width="85">HSN/SAC</th>
+                                <th width="65">Qty</th>
+                                <th width="85">Rate (₹)</th>
+                                <th width="65">Unit</th>
+                                <th width="95">Amount (₹)</th>
+                                <th width="45">Action</th>
+                            </tr>
+                        </thead>
                         <tbody id="itemsEditorBody"></tbody>
                     </table>
                 </div>
-                <button class="add-item-btn" id="addItemBtn"><i class="fas fa-plus"></i> Add Line Item</button>
+                <div class="section-actions">
+                    <button class="add-item-btn" id="addItemBtn"><i class="fas fa-plus-circle"></i> Add Line Item</button>
+                    <button class="add-item-btn" id="addHeaderBtn"><i class="fas fa-layer-group"></i> Add Header</button>
+                </div>
             </div>
 
             <div class="row">
@@ -890,10 +1042,65 @@
 <script>
     document.addEventListener('DOMContentLoaded', function() {
         document.getElementById('currentYear').textContent = new Date().getFullYear();
-        
-        // ---------- DATA ----------
-        let items = [{ slNo:1, name:"", hsn:"", qty:1, price:0, unit:"Pcs", total:0 }];
+
+        // ---------- DEFAULT TERMS ----------
+        const DEFAULT_TERMS = "1. PRICE VALIDITY & FLUCTUATION: This estimate is valid for 30 days from the date of issue. All prices quoted are based on current market rates. Halder & Co. expressly reserves the right to revise prices if material costs change before order confirmation. Any price adjustment will be communicated in writing.\n\n2. PAYMENT: No credit shall be extended. 100% advance payment required to confirm order.\n\n3. DELIVERY: Subject to receipt of full payment and stock availability.\n\n4. TAXES: All prices are exclusive of GST. Tax invoice will be issued on full payment.\n\n5. CLAIMS: Any discrepancy must be reported within 48 hours of delivery.\n\n6. JURISDICTION: All disputes subject to Kolkata courts only.\n\n7. ACCEPTANCE: This is a quotation, not a contract. Orders are confirmed only on receipt of full payment.";
+
+        // ---------- DATA (Urban Kutir style: headers + items) ----------
+        let headers = [];
+        let items = [];
+        let structureIdCounter = 0;
         let logoDataUrl = null;
+
+        function nextId(prefix) { return prefix + '_' + (++structureIdCounter); }
+        function findHeader(headerId) { return headers.find(h => h.id === headerId); }
+
+        function initStructure() {
+            structureIdCounter = 0;
+            const headerId = nextId('hdr');
+            headers = [{ id: headerId, title: '', displayNo: '1' }];
+            items = [{
+                slNo: 1, name: '', hsnCode: '', qty: 1, price: 0, unit: 'Pcs', total: 0,
+                headerId: headerId, displayNo: '1.1'
+            }];
+        }
+
+        function syncStructureCounterFromLoaded() {
+            let maxN = 0;
+            headers.forEach(h => {
+                const m = /_(\d+)$/.exec(h.id || '');
+                if (m) maxN = Math.max(maxN, parseInt(m[1], 10));
+            });
+            if (maxN > structureIdCounter) structureIdCounter = maxN;
+        }
+
+        function normalizeStructure() {
+            if (!headers.length && items.length) {
+                headers.push({ id: nextId('hdr'), title: '', displayNo: '1' });
+            }
+            const headerIds = new Set(headers.map(h => h.id));
+            items.forEach(item => {
+                if (!item.headerId || !headerIds.has(item.headerId)) {
+                    item.headerId = headers.length ? headers[0].id : null;
+                }
+            });
+            const ordered = [];
+            headers.forEach(header => {
+                items.filter(item => item.headerId === header.id).forEach(item => ordered.push(item));
+            });
+            items.length = 0;
+            ordered.forEach((item, idx) => {
+                item.slNo = idx + 1;
+                items.push(item);
+            });
+            headers.forEach((header, hIdx) => {
+                header.displayNo = String(hIdx + 1);
+                const headerItems = items.filter(item => item.headerId === header.id);
+                headerItems.forEach((item, iIdx) => {
+                    item.displayNo = `${hIdx + 1}.${iIdx + 1}`;
+                });
+            });
+        }
 
         // ---------- Sequential numbering & date automation ----------
         const COUNTERS_KEY = 'halder_estimate_counters';
@@ -963,7 +1170,7 @@
             document.getElementById('estNo').value = nextEstimateNumber();
             recalcValidUntil();
         }
-        
+
         // Helper functions
         function formatDate(dateStr) {
             if(!dateStr) return "";
@@ -975,6 +1182,17 @@
             return d.toLocaleDateString('en-GB');
         }
         function formatCurrency(amt) { return amt.toLocaleString('en-IN', {minimumFractionDigits:2, maximumFractionDigits:2}); }
+        function escapeHtml(str) {
+            if (str === null || str === undefined) return '';
+            return String(str).replace(/[&<>"']/g, function(m){
+                if(m==='&') return '&amp;';
+                if(m==='<') return '&lt;';
+                if(m==='>') return '&gt;';
+                if(m==='"') return '&quot;';
+                if(m==="'") return '&#39;';
+                return m;
+            });
+        }
         function showToast(message, type='success') {
             let toastDiv = document.createElement('div');
             toastDiv.className = 'toast';
@@ -983,133 +1201,455 @@
             setTimeout(() => toastDiv.classList.add('show'), 10);
             setTimeout(() => { toastDiv.classList.remove('show'); setTimeout(()=>toastDiv.remove(), 300); }, 3000);
         }
-        
-        // Load from localStorage
-        function loadFromStorage() {
-            const saved = localStorage.getItem('halder_estimate');
-            if(saved) {
-                try {
-                    const data = JSON.parse(saved);
-                    if(data.items) items = data.items;
-                    document.getElementById('estNo').value = data.estNo || '';
-                    document.getElementById('estDate').value = data.estDate || '';
-                    document.getElementById('validUntil').value = data.validUntil || '';
-                    document.getElementById('poNumber').value = data.poNumber || '';
-                    document.getElementById('clientName').value = data.clientName || '';
-                    document.getElementById('clientGst').value = data.clientGst || '';
-                    document.getElementById('clientPhone').value = data.clientPhone || '';
-                    document.getElementById('clientAddress').value = data.clientAddress || '';
-                    document.getElementById('projectLocation').value = data.projectLocation || '';
-                    const legacyTaxRate = (data.taxRate !== undefined && data.taxRate !== '') ? parseFloat(data.taxRate) : 9;
-                    document.getElementById('taxCgst').value = (data.taxCgst !== undefined && data.taxCgst !== '') ? data.taxCgst : legacyTaxRate;
-                    document.getElementById('taxSgst').value = (data.taxSgst !== undefined && data.taxSgst !== '') ? data.taxSgst : legacyTaxRate;
-                    document.getElementById('taxIgst').value = (data.taxIgst !== undefined && data.taxIgst !== '') ? data.taxIgst : 0;
-                    document.getElementById('roundOff').value = data.roundOff || 0;
-                    document.getElementById('specialNotes').value = data.specialNotes || '';
-                    document.getElementById('includeTerms').checked = data.includeTerms !== false;
-                    document.getElementById('termsContent').value = data.termsContent || "1. PRICE VALIDITY & FLUCTUATION: This estimate is valid for 30 days from the date of issue. All prices quoted are based on current market rates. Halder & Co. expressly reserves the right to revise prices if material costs change before order confirmation. Any price adjustment will be communicated in writing.\n\n2. PAYMENT: No credit shall be extended. 100% advance payment required to confirm order.\n\n3. DELIVERY: Subject to receipt of full payment and stock availability.\n\n4. TAXES: All prices are exclusive of GST. Tax invoice will be issued on full payment.\n\n5. CLAIMS: Any discrepancy must be reported within 48 hours of delivery.\n\n6. JURISDICTION: All disputes subject to Kolkata courts only.\n\n7. ACCEPTANCE: This is a quotation, not a contract. Orders are confirmed only on receipt of full payment.";
-                    return true;
-                } catch(e) {}
-            }
-            return false;
+
+        // ---------- ARCHIVE STORAGE (by Estimate Number + PO index) ----------
+        const ARCHIVE_KEY = 'halder_estimates_archive';
+        const PO_INDEX_KEY = 'halder_estimates_po_index';
+        const CURRENT_EST_KEY = 'halder_current_est_no';
+
+        function loadArchive() {
+            try { return JSON.parse(localStorage.getItem(ARCHIVE_KEY) || '{}') || {}; }
+            catch (e) { return {}; }
         }
-        function saveToStorage(showToastMsg = false) {
-            const data = {
-                items, estNo: document.getElementById('estNo').value, estDate: document.getElementById('estDate').value,
-                validUntil: document.getElementById('validUntil').value, poNumber: document.getElementById('poNumber').value,
-                clientName: document.getElementById('clientName').value, clientGst: document.getElementById('clientGst').value,
-                clientPhone: document.getElementById('clientPhone').value, clientAddress: document.getElementById('clientAddress').value,
+        function saveArchive(a) {
+            try { localStorage.setItem(ARCHIVE_KEY, JSON.stringify(a)); } catch (e) { /* ignore */ }
+        }
+        function loadPoIndex() {
+            try { return JSON.parse(localStorage.getItem(PO_INDEX_KEY) || '{}') || {}; }
+            catch (e) { return {}; }
+        }
+        function savePoIndex(idx) {
+            try { localStorage.setItem(PO_INDEX_KEY, JSON.stringify(idx)); } catch (e) { /* ignore */ }
+        }
+        function setCurrentEstNo(n) {
+            try { localStorage.setItem(CURRENT_EST_KEY, n || ''); } catch (e) { /* ignore */ }
+        }
+        function getCurrentEstNo() {
+            try { return localStorage.getItem(CURRENT_EST_KEY) || ''; } catch (e) { return ''; }
+        }
+
+        function collectCurrentData() {
+            return {
+                estNo: document.getElementById('estNo').value.trim(),
+                estDate: document.getElementById('estDate').value,
+                validUntil: document.getElementById('validUntil').value,
+                poNumber: document.getElementById('poNumber').value.trim(),
+                clientName: document.getElementById('clientName').value,
+                clientGst: document.getElementById('clientGst').value,
+                clientPhone: document.getElementById('clientPhone').value,
+                clientAddress: document.getElementById('clientAddress').value,
                 projectLocation: document.getElementById('projectLocation').value,
-                taxCgst: document.getElementById('taxCgst').value, taxSgst: document.getElementById('taxSgst').value,
+                taxCgst: document.getElementById('taxCgst').value,
+                taxSgst: document.getElementById('taxSgst').value,
                 taxIgst: document.getElementById('taxIgst').value,
-                roundOff: document.getElementById('roundOff').value, specialNotes: document.getElementById('specialNotes').value,
-                includeTerms: document.getElementById('includeTerms').checked, termsContent: document.getElementById('termsContent').value
+                roundOff: document.getElementById('roundOff').value,
+                specialNotes: document.getElementById('specialNotes').value,
+                includeTerms: document.getElementById('includeTerms').checked,
+                termsContent: document.getElementById('termsContent').value,
+                headers: JSON.parse(JSON.stringify(headers)),
+                items: JSON.parse(JSON.stringify(items))
             };
-            localStorage.setItem('halder_estimate', JSON.stringify(data));
-            if(showToastMsg) showToast('Estimate saved successfully!');
         }
+
+        function applyDataToForm(data) {
+            document.getElementById('estNo').value = data.estNo || '';
+            document.getElementById('estDate').value = data.estDate || '';
+            document.getElementById('validUntil').value = data.validUntil || '';
+            document.getElementById('poNumber').value = data.poNumber || '';
+            document.getElementById('clientName').value = data.clientName || '';
+            document.getElementById('clientGst').value = data.clientGst || '';
+            document.getElementById('clientPhone').value = data.clientPhone || '';
+            document.getElementById('clientAddress').value = data.clientAddress || '';
+            document.getElementById('projectLocation').value = data.projectLocation || '';
+            document.getElementById('taxCgst').value = (data.taxCgst !== undefined && data.taxCgst !== '') ? data.taxCgst : 9;
+            document.getElementById('taxSgst').value = (data.taxSgst !== undefined && data.taxSgst !== '') ? data.taxSgst : 9;
+            document.getElementById('taxIgst').value = (data.taxIgst !== undefined && data.taxIgst !== '') ? data.taxIgst : 0;
+            document.getElementById('roundOff').value = data.roundOff || 0;
+            document.getElementById('specialNotes').value = data.specialNotes || '';
+            document.getElementById('includeTerms').checked = data.includeTerms !== false;
+            document.getElementById('termsContent').value = data.termsContent || DEFAULT_TERMS;
+
+            headers = (Array.isArray(data.headers) && data.headers.length)
+                ? JSON.parse(JSON.stringify(data.headers))
+                : [{ id: nextId('hdr'), title: '', displayNo: '1' }];
+            headers.forEach(h => { if (!h.id) h.id = nextId('hdr'); });
+
+            const rawItems = Array.isArray(data.items) ? data.items : [];
+            items = rawItems.map((it, idx) => ({
+                slNo: it.slNo || idx + 1,
+                name: it.name || '',
+                hsnCode: it.hsnCode || it.hsn || '',
+                qty: (it.qty !== undefined && it.qty !== '') ? Number(it.qty) : 1,
+                price: (it.price !== undefined && it.price !== '') ? Number(it.price) : 0,
+                unit: it.unit || 'Pcs',
+                total: (it.total !== undefined) ? Number(it.total) : 0,
+                headerId: it.headerId || headers[0].id,
+                displayNo: it.displayNo || ('1.' + (idx + 1))
+            }));
+
+            if (!items.length) {
+                items = [{
+                    slNo: 1, name: '', hsnCode: '', qty: 1, price: 0, unit: 'Pcs', total: 0,
+                    headerId: headers[0].id, displayNo: '1.1'
+                }];
+            }
+            syncStructureCounterFromLoaded();
+        }
+
+        function saveToStorage(showToastMsg = false) {
+            const estNo = document.getElementById('estNo').value.trim();
+            const data = collectCurrentData();
+            try { localStorage.setItem('halder_estimate', JSON.stringify(data)); } catch (e) { /* ignore */ }
+
+            if (estNo) {
+                const archive = loadArchive();
+                archive[estNo] = data;
+                saveArchive(archive);
+                setCurrentEstNo(estNo);
+
+                if (data.poNumber) {
+                    const idx = loadPoIndex();
+                    idx[data.poNumber] = estNo;
+                    savePoIndex(idx);
+                }
+            }
+            if (showToastMsg) showToast('Estimate saved successfully!');
+        }
+
         document.getElementById('manualSaveBtn').addEventListener('click', () => saveToStorage(true));
-        
-        // Render items editor
-        function renderEditor() {
-            const tbody = document.getElementById('itemsEditorBody');
-            tbody.innerHTML = '';
-            items.forEach((item, idx) => {
-                const row = tbody.insertRow();
-                row.innerHTML = `
-                    <td><input type="text" class="sno" value="${item.slNo}" readonly style="width:45px;"></td>
-                    <td><input type="text" class="desc" value="${escapeHtml(item.name)}" placeholder="Description"></td>
-                    <td><input type="text" class="hsn" value="${item.hsn}" placeholder="HSN"></td>
-                    <td><input type="number" class="qty" value="${item.qty}" step="0.01"></td>
-                    <td><input type="number" class="price" value="${item.price}" step="0.01"></td>
-                    <td><input type="text" class="unit" value="${item.unit}" style="width:70px;"></td>
-                    <td><input type="text" class="amount" value="${formatCurrency(item.total)}" readonly></td>
-                    <td>${items.length>1 ? `<button class="item-action-btn" data-idx="${idx}"><i class="fas fa-trash"></i></button>` : ''}</td>
-                `;
-                const qtyInp = row.querySelector('.qty'), priceInp = row.querySelector('.price');
-                const updateRowTotal = () => {
-                    let q = parseFloat(qtyInp.value) || 0;
-                    let p = parseFloat(priceInp.value) || 0;
-                    let tot = q * p;
-                    row.querySelector('.amount').value = formatCurrency(tot);
-                    items[idx].qty = q; items[idx].price = p; items[idx].total = tot;
-                    items[idx].name = row.querySelector('.desc').value;
-                    items[idx].hsn = row.querySelector('.hsn').value;
-                    items[idx].unit = row.querySelector('.unit').value;
-                    updatePreview();
-                    saveToStorage();
-                };
-                qtyInp.addEventListener('input', updateRowTotal);
-                priceInp.addEventListener('input', updateRowTotal);
-                row.querySelector('.desc').addEventListener('input', (e)=>{ items[idx].name=e.target.value; updatePreview(); saveToStorage(); });
-                row.querySelector('.hsn').addEventListener('input', (e)=>{ items[idx].hsn=e.target.value; updatePreview(); saveToStorage(); });
-                row.querySelector('.unit').addEventListener('input', (e)=>{ items[idx].unit=e.target.value; updatePreview(); saveToStorage(); });
+
+        // Restore estimate data from archive by estimate number.
+        function restoreEstimateByEstNo(estNo) {
+            const archive = loadArchive();
+            if (!archive[estNo]) return false;
+            applyDataToForm(archive[estNo]);
+            setCurrentEstNo(estNo);
+            renderEditor();
+            updatePreview(true);
+            return true;
+        }
+        function restoreEstimateByPo(poNo) {
+            const idx = loadPoIndex();
+            const targetEstNo = idx[poNo];
+            if (!targetEstNo) return false;
+            const archive = loadArchive();
+            if (!archive[targetEstNo]) return false;
+            document.getElementById('estNo').value = targetEstNo;
+            applyDataToForm(archive[targetEstNo]);
+            // Keep the user-typed PO number visible
+            document.getElementById('poNumber').value = poNo;
+            setCurrentEstNo(targetEstNo);
+            renderEditor();
+            updatePreview(true);
+            return true;
+        }
+
+        // ---------- RENDERING: EDITOR ----------
+        const itemsContainer = document.getElementById('itemsEditorBody');
+
+        function createHeaderRow(header) {
+            const tr = document.createElement('tr');
+            tr.className = 'group-row';
+            tr.innerHTML = `
+                <td class="header-serial-cell">${escapeHtml(header.displayNo || '')}</td>
+                <td colspan="7">
+                    <div class="group-header-content">
+                        <i class="fas fa-layer-group" style="color: var(--primary);"></i>
+                        <input type="text" class="group-title-input" data-header-id="${header.id}" value="${escapeHtml(header.title || '')}" placeholder="Header title — e.g., Living Room / Carpentry Work" aria-label="Header title">
+                        <button type="button" class="group-btn" data-header-action="add-item" data-header-id="${header.id}"><i class="fas fa-plus"></i> Item</button>
+                        <button type="button" class="group-btn danger" data-header-action="delete-header" data-header-id="${header.id}" aria-label="Delete header"><i class="fas fa-trash"></i></button>
+                    </div>
+                </td>
+            `;
+            return tr;
+        }
+
+        function createItemRow(item) {
+            const index = items.indexOf(item);
+            const row = document.createElement('tr');
+            row.setAttribute('data-index', index);
+            row.innerHTML = `
+                <td><input type="text" class="item-sno" value="${escapeHtml(item.displayNo || String(item.slNo))}" readonly></td>
+                <td><input type="text" class="item-name" value="${escapeHtml(item.name)}" placeholder="Description of work/material"></td>
+                <td><input type="text" class="item-hsn" value="${escapeHtml(item.hsnCode)}" placeholder="HSN/SAC code"></td>
+                <td><input type="number" class="item-qty" value="${item.qty}" placeholder="Qty" min="0" step="0.01"></td>
+                <td><input type="number" class="item-price" value="${item.price}" placeholder="Rate" min="0" step="0.01"></td>
+                <td><input type="text" class="item-unit" value="${escapeHtml(item.unit)}" placeholder="Unit"></td>
+                <td><input type="text" class="item-total" value="${formatCurrency(item.total)}" readonly></td>
+                <td class="text-center">
+                    <button type="button" class="item-action-btn" data-index="${index}" aria-label="Delete item"><i class="fas fa-trash"></i></button>
+                </td>
+            `;
+            return row;
+        }
+
+        function createEditorSubtotalRow(headerId, amount) {
+            const tr = document.createElement('tr');
+            tr.className = 'subtotal-row';
+            tr.setAttribute('data-header-id', headerId);
+            tr.innerHTML = `
+                <td colspan="6" class="subtotal-label">Subtotal</td>
+                <td class="subtotal-value text-right">₹${formatCurrency(amount)}</td>
+                <td></td>
+            `;
+            return tr;
+        }
+
+        function createEditorGrandTotalRow(amount) {
+            const tr = document.createElement('tr');
+            tr.className = 'grand-total-row';
+            tr.innerHTML = `
+                <td colspan="6" class="subtotal-label">Grand Total</td>
+                <td class="subtotal-value text-right">₹${formatCurrency(amount)}</td>
+                <td></td>
+            `;
+            return tr;
+        }
+
+        function updateEditorSubtotals() {
+            itemsContainer.querySelectorAll('tr.subtotal-row').forEach(tr => {
+                const headerId = tr.getAttribute('data-header-id');
+                const sum = items
+                    .filter(item => item.headerId === headerId)
+                    .reduce((total, item) => total + item.total, 0);
+                const valueEl = tr.querySelector('.subtotal-value');
+                if (valueEl) valueEl.textContent = '₹' + formatCurrency(sum);
             });
-            document.querySelectorAll('.item-action-btn').forEach(btn => {
-                btn.addEventListener('click', (e) => {
-                    let idx = parseInt(btn.dataset.idx);
-                    if(items.length>1) { items.splice(idx,1); items.forEach((it,i)=>it.slNo=i+1); renderEditor(); updatePreview(); saveToStorage(); }
+            const grandRow = itemsContainer.querySelector('tr.grand-total-row');
+            if (grandRow) {
+                const grand = items.reduce((total, item) => total + item.total, 0);
+                const valueEl = grandRow.querySelector('.subtotal-value');
+                if (valueEl) valueEl.textContent = '₹' + formatCurrency(grand);
+            }
+        }
+
+        function renderEditor() {
+            normalizeStructure();
+            itemsContainer.innerHTML = '';
+
+            if (!headers.length) {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `<td colspan="8" class="text-center" style="padding:14px; color:#6f7b74;">No headers yet. Click "Add Header" to create a group, or "Add Line Item" to begin.</td>`;
+                itemsContainer.appendChild(tr);
+                return;
+            }
+
+            headers.forEach(header => {
+                itemsContainer.appendChild(createHeaderRow(header));
+                const headerItems = items.filter(item => item.headerId === header.id);
+                headerItems.forEach(item => {
+                    itemsContainer.appendChild(createItemRow(item));
+                });
+                const subtotal = headerItems.reduce((sum, item) => sum + item.total, 0);
+                itemsContainer.appendChild(createEditorSubtotalRow(header.id, subtotal));
+            });
+
+            const grandTotal = items.reduce((sum, item) => sum + item.total, 0);
+            itemsContainer.appendChild(createEditorGrandTotalRow(grandTotal));
+
+            attachItemRowListeners();
+            attachHeaderListeners();
+        }
+
+        function attachItemRowListeners() {
+            itemsContainer.querySelectorAll('.item-action-btn').forEach(button => {
+                button.addEventListener('click', function() {
+                    const index = parseInt(this.getAttribute('data-index'), 10);
+                    if (isNaN(index) || !items[index]) return;
+                    items.splice(index, 1);
+                    renderEditor();
+                    updatePreview();
+                });
+            });
+
+            itemsContainer.querySelectorAll('.item-qty, .item-price').forEach(input => {
+                input.addEventListener('input', function() {
+                    const row = this.closest('tr');
+                    const index = parseInt(row.getAttribute('data-index'), 10);
+                    if (isNaN(index) || !items[index]) return;
+                    const qty = parseFloat(row.querySelector('.item-qty').value) || 0;
+                    const price = parseFloat(row.querySelector('.item-price').value) || 0;
+                    const total = qty * price;
+                    row.querySelector('.item-total').value = formatCurrency(total);
+                    items[index].qty = qty;
+                    items[index].price = price;
+                    items[index].total = total;
+                    items[index].name = row.querySelector('.item-name').value;
+                    items[index].hsnCode = row.querySelector('.item-hsn').value;
+                    items[index].unit = row.querySelector('.item-unit').value;
+                    updateEditorSubtotals();
+                    updatePreview();
+                });
+            });
+
+            itemsContainer.querySelectorAll('.item-name, .item-hsn, .item-unit').forEach(input => {
+                input.addEventListener('input', function() {
+                    const row = this.closest('tr');
+                    const index = parseInt(row.getAttribute('data-index'), 10);
+                    if (isNaN(index) || !items[index]) return;
+                    if (this.classList.contains('item-name')) items[index].name = this.value;
+                    else if (this.classList.contains('item-hsn')) items[index].hsnCode = this.value;
+                    else if (this.classList.contains('item-unit')) items[index].unit = this.value;
+                    updatePreview();
                 });
             });
         }
-        function escapeHtml(str) { if(!str) return ''; return str.replace(/[&<>]/g, function(m){if(m==='&') return '&amp;'; if(m==='<') return '&lt;'; if(m==='>') return '&gt;'; return m;}); }
-        
-        // Update preview
-        function updatePreview() {
+
+        function attachHeaderListeners() {
+            itemsContainer.querySelectorAll('.group-title-input[data-header-id]').forEach(input => {
+                input.addEventListener('input', function() {
+                    const header = findHeader(this.getAttribute('data-header-id'));
+                    if (!header) return;
+                    header.title = this.value;
+                    updatePreview();
+                });
+            });
+
+            itemsContainer.querySelectorAll('[data-header-action]').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const action = this.getAttribute('data-header-action');
+                    const headerId = this.getAttribute('data-header-id');
+                    if (action === 'add-item') addItem(headerId);
+                    else if (action === 'delete-header') deleteHeader(headerId);
+                });
+            });
+        }
+
+        function addItem(headerId) {
+            if (!headers.length) {
+                headers.push({ id: nextId('hdr'), title: '' });
+            }
+            const target = findHeader(headerId) || headers[headers.length - 1];
+            items.push({
+                slNo: items.length + 1,
+                name: '',
+                hsnCode: '',
+                qty: 1,
+                price: 0,
+                unit: 'Pcs',
+                total: 0,
+                headerId: target.id
+            });
+            renderEditor();
+            updatePreview();
+        }
+
+        function addHeader() {
+            const header = { id: nextId('hdr'), title: '' };
+            headers.push(header);
+            items.push({
+                slNo: items.length + 1,
+                name: '',
+                hsnCode: '',
+                qty: 1,
+                price: 0,
+                unit: 'Pcs',
+                total: 0,
+                headerId: header.id
+            });
+            renderEditor();
+            updatePreview();
+            const input = itemsContainer.querySelector(`.group-title-input[data-header-id="${header.id}"]`);
+            if (input) input.focus();
+        }
+
+        function deleteHeader(headerId) {
+            const header = findHeader(headerId);
+            if (!header) return;
+            const headerItems = items.filter(item => item.headerId === headerId);
+            if (headerItems.length) {
+                const label = (header.title || '').trim() || 'this header';
+                const proceed = window.confirm(
+                    `Delete ${label} and its ${headerItems.length} line item(s)?`
+                );
+                if (!proceed) return;
+            }
+            headers = headers.filter(h => h.id !== headerId);
+            items = items.filter(item => item.headerId !== headerId);
+            renderEditor();
+            updatePreview();
+            showToast('Header removed', 'info');
+        }
+
+        document.getElementById('addItemBtn').addEventListener('click', () => addItem());
+        document.getElementById('addHeaderBtn').addEventListener('click', () => addHeader());
+
+        // ---------- PREVIEW RENDERING (with header groups) ----------
+        function buildItemRowHTML(item) {
+            return `
+                <tr>
+                    <td class="text-center">${escapeHtml(item.displayNo || String(item.slNo))}</td>
+                    <td>${escapeHtml(item.name) || '-'}</td>
+                    <td class="text-center">${escapeHtml(item.hsnCode) || '-'}</td>
+                    <td class="text-center">${item.qty}</td>
+                    <td class="text-right">${formatCurrency(item.price)}</td>
+                    <td class="text-center">${escapeHtml(item.unit) || 'Pcs'}</td>
+                    <td class="text-right">${formatCurrency(item.total)}</td>
+                </tr>
+            `;
+        }
+
+        function buildItemsTableBodyHTML(emptyHTML) {
+            normalizeStructure();
+            const visibleItems = items.filter(item => !(String(item.name || '').trim() === '' && item.total === 0));
+            if (!visibleItems.length) return emptyHTML;
+
+            let html = '';
+            let grandTotal = 0;
+
+            headers.forEach(header => {
+                const headerItems = visibleItems.filter(item => item.headerId === header.id);
+                if (!headerItems.length) return;
+                const title = (header.title || '').trim() || 'Section';
+                html += `<tr class="est-group-row"><td class="text-center">${escapeHtml(header.displayNo || '')}</td><td colspan="6">${escapeHtml(title)}</td></tr>`;
+                headerItems.forEach(item => { html += buildItemRowHTML(item); });
+                const subtotal = headerItems.reduce((sum, item) => sum + item.total, 0);
+                grandTotal += subtotal;
+                html += `<tr class="est-subtotal-row"><td colspan="6" class="text-right">Subtotal</td><td class="text-right">${formatCurrency(subtotal)}</td></tr>`;
+            });
+
+            const knownHeaderIds = new Set(headers.map(h => h.id));
+            visibleItems.filter(item => !knownHeaderIds.has(item.headerId)).forEach(item => {
+                html += buildItemRowHTML(item);
+                grandTotal += item.total;
+            });
+
+            if (!html) return emptyHTML;
+            html += `<tr class="est-grand-total-row"><td colspan="6" class="text-right">Grand Total</td><td class="text-right">₹${formatCurrency(grandTotal)}</td></tr>`;
+            return html;
+        }
+
+        // Update preview (UI + optional save)
+        function updatePreview(skipSave = false) {
             recalcValidUntil();
             document.getElementById('previewEstNo').innerText = document.getElementById('estNo').value || 'HAL/EST/---';
             document.getElementById('previewDate').innerText = formatDate(document.getElementById('estDate').value) || '---';
             document.getElementById('previewValid').innerText = formatDate(document.getElementById('validUntil').value) || '---';
             document.getElementById('previewPoNo').innerText = document.getElementById('poNumber').value || '-';
-            
+
             let clientHtml = '';
             let cname = document.getElementById('clientName').value;
             let cadd = document.getElementById('clientAddress').value;
             let cphone = document.getElementById('clientPhone').value;
-            if(cname) clientHtml += cname + '<br>';
-            if(cadd) clientHtml += cadd.replace(/\n/g,'<br>');
-            if(cphone) clientHtml += (cadd ? '<br>' : '') + 'Phone: '+cphone;
+            if(cname) clientHtml += escapeHtml(cname) + '<br>';
+            if(cadd) clientHtml += escapeHtml(cadd).replace(/\n/g,'<br>');
+            if(cphone) clientHtml += (cadd ? '<br>' : '') + 'Phone: '+escapeHtml(cphone);
             if(!clientHtml) clientHtml = '-';
             document.getElementById('previewClientInfo').innerHTML = clientHtml;
             let gstVal = document.getElementById('clientGst').value;
             if(gstVal) { document.getElementById('previewClientGstVal').innerText = gstVal; document.getElementById('previewClientGstDiv').style.display='block'; }
             else { document.getElementById('previewClientGstDiv').style.display='none'; }
-            
+
             let loc = document.getElementById('projectLocation').value;
-            document.getElementById('previewLocation').innerHTML = loc ? loc.replace(/\n/g,'<br>') : '-';
-            
-            let tbody = document.getElementById('previewItemsBody');
-            tbody.innerHTML = '';
-            let taxable = 0;
-            items.forEach(it => {
-                if(it.name.trim() || it.total!==0) {
-                    taxable += it.total;
-                    let row = tbody.insertRow();
-                    row.innerHTML = `<td class="text-center">${it.slNo}</td><td>${escapeHtml(it.name) || '-'}</td><td class="text-center">${it.hsn || '-'}</td><td class="text-center">${it.qty}</td><td class="text-right">${formatCurrency(it.price)}</td><td class="text-center">${it.unit}</td><td class="text-right">${formatCurrency(it.total)}</td>`;
-                }
-            });
-            if(tbody.children.length===0) tbody.innerHTML = '<tr><td colspan="7" class="text-center">No items added</td></tr>';
-            
+            document.getElementById('previewLocation').innerHTML = loc ? escapeHtml(loc).replace(/\n/g,'<br>') : '-';
+
+            const previewBody = document.getElementById('previewItemsBody');
+            previewBody.innerHTML = buildItemsTableBodyHTML(
+                '<tr><td colspan="7" class="text-center">No items added</td></tr>'
+            );
+
+            const taxable = items.reduce((sum, it) => sum + ((String(it.name || '').trim() || it.total !== 0) ? it.total : 0), 0);
+
             let cgstRate = parseFloat(document.getElementById('taxCgst').value) || 0;
             let sgstRate = parseFloat(document.getElementById('taxSgst').value) || 0;
             let igstRate = parseFloat(document.getElementById('taxIgst').value) || 0;
@@ -1128,25 +1668,25 @@
             document.getElementById('previewIgstRow').style.display = igstRate > 0 ? '' : 'none';
             document.getElementById('previewRoundOff').innerText = formatCurrency(roundOff);
             document.getElementById('previewTotal').innerHTML = '₹'+formatCurrency(total);
-            
+
             let special = document.getElementById('specialNotes').value;
             let specialDiv = document.getElementById('specialNotesPreview');
             if(special.trim()) {
                 document.getElementById('specialNotesText').innerText = special;
                 specialDiv.style.display = 'block';
             } else { specialDiv.style.display = 'none'; }
-            
+
             let include = document.getElementById('includeTerms').checked;
             let termsDiv = document.getElementById('termsPreviewSection');
             if(include) {
                 termsDiv.style.display = 'block';
                 let termsText = document.getElementById('termsContent').value;
-                document.getElementById('termsPreviewContent').innerHTML = termsText.replace(/\n/g,'<br>');
+                document.getElementById('termsPreviewContent').innerHTML = escapeHtml(termsText).replace(/\n/g,'<br>');
             } else { termsDiv.style.display = 'none'; }
-            
-            saveToStorage();
+
+            if (!skipSave) saveToStorage();
         }
-        
+
         // Logo watermark and data URL for PDF
         function setWatermarkAndLogoData() {
             return new Promise((resolve) => {
@@ -1186,15 +1726,11 @@
             });
         }
         setWatermarkAndLogoData();
-        
-        document.getElementById('addItemBtn').addEventListener('click', ()=>{
-            items.push({ slNo: items.length+1, name:"", hsn:"", qty:1, price:0, unit:"Pcs", total:0 });
-            renderEditor(); updatePreview();
-        });
-        
+
+        // ---------- RESET (creates a new estimate with next sequential number) ----------
         function resetAll() {
             if(confirm('Reset all data? This will create a new estimate and erase the current one.')) {
-                items = [{ slNo:1, name:"", hsn:"", qty:1, price:0, unit:"Pcs", total:0 }];
+                initStructure();
                 document.getElementById('poNumber').value = '';
                 document.getElementById('clientName').value = '';
                 document.getElementById('clientGst').value = '';
@@ -1207,37 +1743,72 @@
                 document.getElementById('roundOff').value = 0;
                 document.getElementById('specialNotes').value = '';
                 document.getElementById('includeTerms').checked = true;
-                document.getElementById('termsContent').value = "1. PRICE VALIDITY & FLUCTUATION: This estimate is valid for 30 days from the date of issue. All prices quoted are based on current market rates. Halder & Co. expressly reserves the right to revise prices if material costs change before order confirmation. Any price adjustment will be communicated in writing.\n\n2. PAYMENT: No credit shall be extended. 100% advance payment required to confirm order.\n\n3. DELIVERY: Subject to receipt of full payment and stock availability.\n\n4. TAXES: All prices are exclusive of GST. Tax invoice will be issued on full payment.\n\n5. CLAIMS: Any discrepancy must be reported within 48 hours of delivery.\n\n6. JURISDICTION: All disputes subject to Kolkata courts only.\n\n7. ACCEPTANCE: This is a quotation, not a contract. Orders are confirmed only on receipt of full payment.";
-                // Assign fresh estimate number + today's date + recalculated valid-until
+                document.getElementById('termsContent').value = DEFAULT_TERMS;
                 setNewEstimateDefaults();
                 renderEditor(); updatePreview();
                 showToast('New estimate created: ' + document.getElementById('estNo').value, 'info');
             }
         }
         document.getElementById('resetForm').addEventListener('click', resetAll);
-        document.getElementById('updatePreviewBtn').addEventListener('click', updatePreview);
-        document.getElementById('updatePreviewBtn2').addEventListener('click', updatePreview);
-        
-        const inputs = ['estNo','estDate','validUntil','poNumber','clientName','clientGst','clientPhone','clientAddress','projectLocation','taxCgst','taxSgst','taxIgst','roundOff','specialNotes','termsContent'];
-        inputs.forEach(id => { document.getElementById(id)?.addEventListener('input', updatePreview); });
-        document.getElementById('includeTerms')?.addEventListener('change', updatePreview);
+        document.getElementById('updatePreviewBtn').addEventListener('click', () => updatePreview());
+        document.getElementById('updatePreviewBtn2').addEventListener('click', () => updatePreview());
 
-        // PO number auto-generation and counter synchronization
+        // ---------- ESTIMATE NUMBER & PO NUMBER: editable + auto-restore ----------
+        const estNoInput = document.getElementById('estNo');
+        const poInput = document.getElementById('poNumber');
+
+        // Input events: sync counter + update preview (no archive save to avoid partial saves while typing)
+        estNoInput.addEventListener('input', function() {
+            syncEstimateCounter(this.value.trim());
+            updatePreview(true);
+        });
+        poInput.addEventListener('input', function() {
+            syncPOCounter(this.value.trim());
+            updatePreview(true);
+        });
+
+        // Change (blur) events: restore from archive if exists, otherwise persist current data under typed number
+        estNoInput.addEventListener('change', function() {
+            const newEstNo = this.value.trim();
+            if (!newEstNo) return;
+            if (restoreEstimateByEstNo(newEstNo)) {
+                showToast('Estimate ' + newEstNo + ' restored', 'info');
+            } else {
+                // new estimate number — persist current data under it
+                saveToStorage();
+                updatePreview(true);
+            }
+        });
+        poInput.addEventListener('change', function() {
+            const newPoNo = this.value.trim();
+            if (!newPoNo) return;
+            if (restoreEstimateByPo(newPoNo)) {
+                showToast('Restored estimate via PO ' + newPoNo, 'info');
+            } else {
+                // new PO number — persist current data (PO gets indexed on save)
+                saveToStorage();
+                updatePreview(true);
+            }
+        });
+
+        // Other inputs: update preview + save (unchanged behavior)
+        const otherInputs = ['estDate','validUntil','clientName','clientGst','clientPhone','clientAddress','projectLocation','taxCgst','taxSgst','taxIgst','roundOff','specialNotes','termsContent'];
+        otherInputs.forEach(id => { document.getElementById(id)?.addEventListener('input', () => updatePreview()); });
+        document.getElementById('includeTerms')?.addEventListener('change', () => updatePreview());
+
+        // PO number auto-generation
         document.getElementById('generatePoBtn').addEventListener('click', () => {
-            const poInput = document.getElementById('poNumber');
-            if (poInput.value.trim()) {
+            const poInputEl = document.getElementById('poNumber');
+            if (poInputEl.value.trim()) {
                 showToast('PO Number already assigned. Clear the field to generate a new one.', 'info');
                 return;
             }
             const newPo = nextPONumber();
-            poInput.value = newPo;
+            poInputEl.value = newPo;
             updatePreview();
             showToast('PO Number generated: ' + newPo);
         });
-        document.getElementById('poNumber').addEventListener('input', (e) => {
-            syncPOCounter(e.target.value.trim());
-        });
-        
+
         // Export functionality
         const exportModal = document.getElementById('exportModal');
         const exportBtn = document.getElementById('exportEstimate');
@@ -1253,22 +1824,7 @@
                 document.getElementById('confirmExportBtn').disabled = false;
             };
         });
-        
-        /* ============================================================================
-           PDF EXPORT — upgraded to match Urban Kutir benchmark quality
-           Generates a purpose-built, standalone A4 print template with:
-             • Proper print structure (header, centered ESTIMATE / QUOTATION title,
-               address boxes, bordered table with repeating header, summary with
-               conditional IGST row, cash note, special notes, terms block,
-               authorization, quotation footer)
-             • Page-break control (thead repeat, avoid-inside for summary,
-               authorization, footer; orphans/widows for terms text flow)
-             • Urban-Kutir-equivalent rendering pipeline for html2canvas + jsPDF
-           Retains every Halder & Co. branding element, calculation, and rule —
-           including the conditional IGST row, T&C toggle, T&C content and the
-           "this is a quotation" disclaimer.
-           ============================================================================ */
-        
+
         function generatePrintPreviewHTML() {
             const estNo = document.getElementById('estNo').value;
             const estDate = document.getElementById('estDate').value;
@@ -1286,66 +1842,77 @@
             const roundOff = parseFloat(document.getElementById('roundOff').value) || 0;
             const includeTerms = document.getElementById('includeTerms').checked;
             const termsContent = document.getElementById('termsContent').value;
-            
-            const taxableValue = items.reduce((sum, item) => sum + item.total, 0);
+
+            const taxableValue = items.reduce((sum, item) => sum + ((String(item.name || '').trim() || item.total !== 0) ? item.total : 0), 0);
             const cgstAmount = (taxableValue * cgstRate) / 100;
             const sgstAmount = (taxableValue * sgstRate) / 100;
             const igstAmount = (taxableValue * igstRate) / 100;
             const totalAmount = taxableValue + cgstAmount + sgstAmount + igstAmount + roundOff;
-            
+
+            // Build items table body with headers (Urban Kutir hierarchy)
             let itemsHTML = '';
-            if (items.some(item => item.name.trim() !== '' || item.total > 0)) {
-                items.forEach(item => {
-                    if (item.name.trim() === '' && item.total === 0) return;
-                    itemsHTML += `
-                        <tr class="small-row">
-                            <td class="text-center">${item.slNo}</td>
-                            <td>${escapeHtml(item.name) || '-'}</td>
-                            <td class="text-center">${item.hsn || '-'}</td>
-                            <td class="text-center">${item.qty}</td>
-                            <td class="text-right amount-cell">${formatCurrency(item.price)}</td>
-                            <td class="text-center">${item.unit || 'Pcs'}</td>
-                            <td class="text-right amount-cell">${formatCurrency(item.total)}</td>
-                        </tr>
-                    `;
+            const hasVisible = items.some(item => item.name.trim() !== '' || item.total > 0);
+            if (hasVisible) {
+                headers.forEach(header => {
+                    const headerItems = items.filter(item => item.headerId === header.id && !(item.name.trim() === '' && item.total === 0));
+                    if (!headerItems.length) return;
+                    itemsHTML += `<tr class="print-group-row"><td class="text-center">${escapeHtml(header.displayNo || '')}</td><td colspan="6"><strong>${escapeHtml(header.title || 'Section')}</strong></td></tr>`;
+                    let subtotal = 0;
+                    headerItems.forEach(item => {
+                        subtotal += item.total;
+                        itemsHTML += `
+                            <tr class="small-row">
+                                <td class="text-center">${escapeHtml(item.displayNo || String(item.slNo))}</td>
+                                <td>${escapeHtml(item.name) || '-'}</td>
+                                <td class="text-center">${escapeHtml(item.hsnCode) || '-'}</td>
+                                <td class="text-center">${item.qty}</td>
+                                <td class="text-right amount-cell">${formatCurrency(item.price)}</td>
+                                <td class="text-center">${item.unit || 'Pcs'}</td>
+                                <td class="text-right amount-cell">${formatCurrency(item.total)}</td>
+                            </tr>
+                        `;
+                    });
+                    itemsHTML += `<tr class="print-subtotal-row"><td colspan="6" class="text-right">Subtotal</td><td class="text-right">${formatCurrency(subtotal)}</td></tr>`;
                 });
+                const grandTotal = items.reduce((sum, it) => sum + it.total, 0);
+                itemsHTML += `<tr class="print-grand-total-row"><td colspan="6" class="text-right"><strong>Grand Total</strong></td><td class="text-right"><strong>₹${formatCurrency(grandTotal)}</strong></td></tr>`;
             } else {
                 itemsHTML = '<tr><td colspan="7" class="text-center">[No items added]</td></tr>';
             }
-            
+
             let clientHTML = '';
-            if (clientName.trim()) clientHTML += clientName + '<br>';
-            if (clientAddress.trim()) clientHTML += clientAddress.replace(/\n/g, '<br>');
-            if (clientPhone.trim()) clientHTML += (clientAddress.trim() ? '<br>' : '') + 'Phone: ' + clientPhone;
-            if (clientGst.trim()) clientHTML += '<br><strong>GSTIN:</strong> ' + clientGst;
-            
+            if (clientName.trim()) clientHTML += escapeHtml(clientName) + '<br>';
+            if (clientAddress.trim()) clientHTML += escapeHtml(clientAddress).replace(/\n/g, '<br>');
+            if (clientPhone.trim()) clientHTML += (clientAddress.trim() ? '<br>' : '') + 'Phone: ' + escapeHtml(clientPhone);
+            if (clientGst.trim()) clientHTML += '<br><strong>GSTIN:</strong> ' + escapeHtml(clientGst);
+
             let locationHTML = '';
-            if (projectLocation.trim()) locationHTML += projectLocation.replace(/\n/g, '<br>');
-            
+            if (projectLocation.trim()) locationHTML += escapeHtml(projectLocation).replace(/\n/g, '<br>');
+
             const watermarkCSS = logoDataUrl
                 ? "background-image: url('" + logoDataUrl + "');"
                 : "background-color: rgba(31, 61, 43, 0.008);";
-            
+
             const igstRowHTML = igstRate > 0 ? `
                 <div class="print-summary-row">
                     <span>IGST (${igstRate}%)</span>
                     <span>${formatCurrency(igstAmount)}</span>
                 </div>
             ` : '';
-            
+
             const specialNotesHTML = specialNotes.trim() ? `
                 <div class="print-notes">
                     <strong>Special Notes:</strong> ${escapeHtml(specialNotes).replace(/\n/g, '<br>')}
                 </div>
             ` : '';
-            
+
             const termsHTML = includeTerms && termsContent.trim() ? `
                 <div class="print-terms">
                     <div class="print-terms-heading">Terms &amp; Conditions (including price fluctuation clause)</div>
-                    <div class="print-terms-content">${termsContent.replace(/\n/g, '<br>')}</div>
+                    <div class="print-terms-content">${escapeHtml(termsContent).replace(/\n/g, '<br>')}</div>
                 </div>
             ` : '';
-            
+
             return `
                 <style>
                     .print-content {
@@ -1354,7 +1921,6 @@
                         line-height: 1.5;
                         position: relative;
                     }
-                    
                     .print-watermark {
                         position: absolute;
                         top: 50%;
@@ -1371,7 +1937,6 @@
                         filter: grayscale(100%) brightness(1.1);
                         ${watermarkCSS}
                     }
-                    
                     .print-header {
                         display: flex;
                         justify-content: space-between;
@@ -1384,14 +1949,12 @@
                         page-break-inside: avoid;
                         break-inside: avoid;
                     }
-                    
                     .print-logo-container {
                         display: flex;
                         align-items: center;
                         gap: 20px;
                         margin-bottom: 15px;
                     }
-                    
                     .print-logo-img {
                         width: 80px;
                         height: 80px;
@@ -1401,7 +1964,6 @@
                         padding: 4px;
                         background: white;
                     }
-                    
                     .print-header h1 {
                         font-family: 'Cormorant Garamond', serif;
                         color: #1f3d2b;
@@ -1410,7 +1972,6 @@
                         letter-spacing: 1px;
                         margin-bottom: 4px;
                     }
-                    
                     .print-tagline {
                         color: #4a6b54;
                         font-size: 13px;
@@ -1418,40 +1979,33 @@
                         letter-spacing: 0.3px;
                         margin-bottom: 8px;
                     }
-                    
                     .print-company-address {
                         font-size: 12px;
                         color: #2b2b2b;
                         line-height: 1.6;
                     }
-                    
                     .print-company-address strong {
                         color: #1f3d2b;
                     }
-                    
                     .print-meta {
                         text-align: right;
                         position: relative;
                         z-index: 1;
                     }
-                    
                     .print-meta p {
                         margin-bottom: 5px;
                         font-size: 12px;
                         color: #2b2b2b;
                     }
-                    
                     .print-meta p strong {
                         color: #1f3d2b;
                     }
-                    
                     .print-title-wrapper {
                         text-align: center;
                         margin: 30px 0;
                         position: relative;
                         z-index: 1;
                     }
-                    
                     .print-title {
                         font-family: 'Cormorant Garamond', serif;
                         color: #1f3d2b;
@@ -1463,7 +2017,6 @@
                         letter-spacing: 2px;
                         margin: 0;
                     }
-                    
                     .print-addresses {
                         display: flex;
                         justify-content: space-between;
@@ -1474,7 +2027,6 @@
                         page-break-inside: avoid;
                         break-inside: avoid;
                     }
-                    
                     .print-address-box {
                         flex: 1;
                         background-color: #f5f8f5;
@@ -1484,7 +2036,6 @@
                         page-break-inside: avoid;
                         break-inside: avoid;
                     }
-                    
                     .print-address-label {
                         color: #1f3d2b;
                         font-size: 15px;
@@ -1492,14 +2043,12 @@
                         margin-bottom: 10px;
                         font-weight: 700;
                     }
-                    
                     .print-address-content {
                         margin-top: 8px;
                         font-size: 12.5px;
                         color: #2b2b2b;
                         line-height: 1.6;
                     }
-                    
                     .print-table {
                         width: 100%;
                         border-collapse: collapse;
@@ -1511,11 +2060,9 @@
                         page-break-inside: auto;
                         break-inside: auto;
                     }
-                    
                     .print-table thead {
                         display: table-header-group;
                     }
-                    
                     .print-table th {
                         background-color: #eef3ee;
                         padding: 12px 15px;
@@ -1528,7 +2075,6 @@
                         page-break-inside: avoid;
                         break-inside: avoid;
                     }
-                    
                     .print-table td {
                         padding: 10px 15px;
                         border-bottom: 1px solid #e6ede6;
@@ -1537,16 +2083,37 @@
                         font-size: 11.5px;
                         color: #2b2b2b;
                     }
-                    
                     .print-table tr {
                         page-break-inside: avoid;
                         break-inside: avoid;
                     }
-                    
                     .print-table tr:last-child td {
                         border-bottom: 1px solid #d4e0d4;
                     }
-                    
+                    .print-group-row td {
+                        background: #eef3ee !important;
+                        color: #1f3d2b !important;
+                        font-weight: 700 !important;
+                        font-size: 11px !important;
+                        text-transform: uppercase;
+                        letter-spacing: 0.3px;
+                        border-top: 1px solid #1f3d2b !important;
+                        border-bottom: 1px solid #d4e0d4 !important;
+                    }
+                    .print-subtotal-row td {
+                        background: #f5f8f5 !important;
+                        color: #2b2b2b !important;
+                        font-weight: 600 !important;
+                        font-size: 10.5px !important;
+                    }
+                    .print-grand-total-row td {
+                        background: #eef3ee !important;
+                        color: #1f3d2b !important;
+                        font-weight: 700 !important;
+                        font-size: 11px !important;
+                        border-top: 1px solid #1f3d2b !important;
+                        border-bottom: 1px solid #1f3d2b !important;
+                    }
                     .print-summary {
                         width: 100%;
                         max-width: 340px;
@@ -1563,7 +2130,6 @@
                         page-break-before: avoid;
                         break-before: avoid;
                     }
-                    
                     .print-summary-row {
                         display: flex;
                         justify-content: space-between;
@@ -1572,7 +2138,6 @@
                         font-size: 12.5px;
                         color: #2b2b2b;
                     }
-                    
                     .print-total {
                         font-weight: 700;
                         font-size: 16px;
@@ -1580,7 +2145,6 @@
                         padding-top: 12px;
                         color: #143020;
                     }
-                    
                     .print-cash-note {
                         margin-top: 12px;
                         padding: 8px 10px;
@@ -1591,7 +2155,6 @@
                         border-radius: 4px;
                         font-size: 11.5px;
                     }
-                    
                     .print-notes {
                         margin-top: 15px;
                         font-size: 12.5px;
@@ -1605,11 +2168,7 @@
                         page-break-inside: avoid;
                         break-inside: avoid;
                     }
-                    
-                    .print-notes strong {
-                        color: #1f3d2b;
-                    }
-                    
+                    .print-notes strong { color: #1f3d2b; }
                     .print-terms {
                         margin-top: 20px;
                         padding: 16px 18px;
@@ -1622,7 +2181,6 @@
                         page-break-inside: auto;
                         break-inside: auto;
                     }
-                    
                     .print-terms-heading {
                         color: #1f3d2b;
                         font-weight: 700;
@@ -1631,7 +2189,6 @@
                         padding-bottom: 6px;
                         border-bottom: 1px dashed #c5d6c5;
                     }
-                    
                     .print-terms-content {
                         font-size: 11.5px;
                         line-height: 1.65;
@@ -1639,7 +2196,6 @@
                         orphans: 3;
                         widows: 3;
                     }
-                    
                     .print-authorization {
                         margin-top: 35px;
                         padding-top: 25px;
@@ -1654,46 +2210,34 @@
                         page-break-before: avoid;
                         break-before: avoid;
                     }
-                    
-                    .print-auth-left {
-                        flex: 1;
-                    }
-                    
+                    .print-auth-left { flex: 1; }
                     .print-auth-left p {
                         font-size: 12px;
                         color: #2b2b2b;
                         margin-bottom: 8px;
                     }
-                    
-                    .print-auth-left p strong {
-                        color: #1f3d2b;
-                    }
-                    
+                    .print-auth-left p strong { color: #1f3d2b; }
                     .print-signature {
                         text-align: center;
                         min-width: 200px;
                     }
-                    
                     .print-signature-line {
                         width: 220px;
                         border-bottom: 1.5px solid #1f3d2b;
                         margin: 0 auto 8px;
                         padding-top: 50px;
                     }
-                    
                     .print-signature-name {
                         font-weight: 700;
                         color: #1f3d2b;
                         font-size: 14px;
                         letter-spacing: 0.3px;
                     }
-                    
                     .print-signature-title {
                         color: #4a6b54;
                         font-size: 12px;
                         font-weight: 500;
                     }
-                    
                     .print-footer {
                         text-align: center;
                         margin-top: 40px;
@@ -1706,28 +2250,20 @@
                         page-break-inside: avoid;
                         break-inside: avoid;
                     }
-                    
-                    .print-footer p {
-                        margin-bottom: 8px;
-                    }
-                    
-                    .print-footer strong {
-                        color: #1f3d2b;
-                    }
-                    
+                    .print-footer p { margin-bottom: 8px; }
+                    .print-footer strong { color: #1f3d2b; }
                     .print-footer-small {
                         font-size: 10px;
                         color: #6f7b74;
                         font-style: italic;
                     }
-                    
                     .text-center { text-align: center; }
                     .text-right { text-align: right; }
                 </style>
-                
+
                 <div class="print-content">
                     <div class="print-watermark"></div>
-                    
+
                     <div class="print-header">
                         <div>
                             <div class="print-logo-container">
@@ -1744,17 +2280,17 @@
                             </p>
                         </div>
                         <div class="print-meta">
-                            <p><strong>ESTIMATE NO:</strong> ${estNo || 'HAL/EST/---'}</p>
+                            <p><strong>ESTIMATE NO:</strong> ${escapeHtml(estNo) || 'HAL/EST/---'}</p>
                             <p><strong>DATE:</strong> ${estDate ? formatDate(estDate) : '---'}</p>
                             <p><strong>VALID UNTIL:</strong> ${validUntil ? formatDate(validUntil) : '---'}</p>
-                            <p><strong>PO NO:</strong> ${poNumber || '-'}</p>
+                            <p><strong>PO NO:</strong> ${escapeHtml(poNumber) || '-'}</p>
                         </div>
                     </div>
-                    
+
                     <div class="print-title-wrapper">
                         <h2 class="print-title">ESTIMATE / QUOTATION</h2>
                     </div>
-                    
+
                     <div class="print-addresses">
                         <div class="print-address-box">
                             <span class="print-address-label">CLIENT DETAILS:</span>
@@ -1765,7 +2301,7 @@
                             <div class="print-address-content">${locationHTML || '[Project / Delivery Address]'}</div>
                         </div>
                     </div>
-                    
+
                     <table class="print-table">
                         <thead>
                             <tr>
@@ -1782,7 +2318,7 @@
                             ${itemsHTML}
                         </tbody>
                     </table>
-                    
+
                     <div class="print-summary">
                         <div class="print-summary-row">
                             <span>Total Taxable Value</span>
@@ -1809,11 +2345,11 @@
                             <i class="fas fa-hand-holding-usd"></i> <strong>Payment:</strong> No credit shall be extended
                         </div>
                     </div>
-                    
+
                     ${specialNotesHTML}
-                    
+
                     ${termsHTML}
-                    
+
                     <div class="print-authorization">
                         <div class="print-auth-left">
                             <p><strong>Payment Terms:</strong> No credit shall be extended. 100% advance payment required.</p>
@@ -1826,7 +2362,7 @@
                             <div class="print-signature-title">Halder &amp; Co.</div>
                         </div>
                     </div>
-                    
+
                     <div class="print-footer">
                         <p>This is a quotation, not a tax invoice. Tax invoice will be issued on full payment.</p>
                         <p class="print-footer-small">Subject to Kolkata jurisdiction | E. &amp; O.E.</p>
@@ -1834,9 +2370,7 @@
                 </div>
             `;
         }
-        
-        /* Wraps generated content into a standalone document suitable for
-           direct print / preview windows (matches Urban Kutir's wrapper). */
+
         function wrapPrintHtml(contentHtml) {
             return `<!DOCTYPE html>
                 <html>
@@ -1863,7 +2397,7 @@
                 </body>
                 </html>`;
         }
-        
+
         async function generatePDF() {
             const confirmBtn = document.getElementById('confirmExportBtn');
             confirmBtn.disabled = true;
@@ -1871,7 +2405,7 @@
             try {
                 if(!logoDataUrl) await setWatermarkAndLogoData();
                 const html = generatePrintPreviewHTML();
-                
+
                 const tempContainer = document.createElement('div');
                 tempContainer.style.position = 'absolute';
                 tempContainer.style.left = '-9999px';
@@ -1881,10 +2415,9 @@
                 tempContainer.style.background = 'white';
                 tempContainer.innerHTML = html;
                 document.body.appendChild(tempContainer);
-                
-                // Give fonts / images time to settle (matches Urban Kutir)
+
                 await new Promise(r => setTimeout(r, 800));
-                
+
                 const canvas = await html2canvas(tempContainer, {
                     scale: 2,
                     useCORS: true,
@@ -1893,30 +2426,30 @@
                     width: 800,
                     height: tempContainer.scrollHeight
                 });
-                
+
                 document.body.removeChild(tempContainer);
-                
+
                 const { jsPDF } = window.jspdf;
                 const pdf = new jsPDF('p', 'mm', 'a4');
                 const imgWidth = 210;
                 const imgHeight = (canvas.height * imgWidth) / canvas.width;
-                
+
                 let heightLeft = imgHeight;
                 let position = 0;
-                
+
                 pdf.addImage(canvas, 'PNG', 0, position, imgWidth, imgHeight);
                 heightLeft -= 297;
-                
+
                 while (heightLeft > 0) {
                     position = heightLeft - imgHeight;
                     pdf.addPage();
                     pdf.addImage(canvas, 'PNG', 0, position, imgWidth, imgHeight);
                     heightLeft -= 297;
                 }
-                
+
                 const estNo = document.getElementById('estNo').value || 'Draft';
-                pdf.save(`Halder_Estimate_${estNo}.pdf`);
-                
+                pdf.save(`Halder_Estimate_${estNo.replace(/[\/\\]/g, '_')}.pdf`);
+
                 confirmBtn.disabled = false;
                 exportModal.classList.remove('active');
                 showToast('PDF downloaded successfully');
@@ -1926,7 +2459,7 @@
                 showToast('PDF generation failed. Please try again.', 'error');
             }
         }
-        
+
         function directPrint() {
             const contentHtml = generatePrintPreviewHTML();
             const win = window.open('', '_blank');
@@ -1941,7 +2474,7 @@
             win.document.close();
             exportModal.classList.remove('active');
         }
-        
+
         function showPreview() {
             const previewModal = document.getElementById('printPreviewModal');
             const contentHtml = generatePrintPreviewHTML();
@@ -1962,7 +2495,7 @@
             document.getElementById('closePrintPreviewBtn').onclick = () => previewModal.classList.remove('active');
             exportModal.classList.remove('active');
         }
-        
+
         document.getElementById('confirmExportBtn').onclick = () => {
             if(selectedType === 'print') directPrint();
             else if(selectedType === 'pdf') generatePDF();
@@ -1970,44 +2503,47 @@
             selectedType = null;
             document.getElementById('confirmExportBtn').disabled = true;
         };
-        
-        document.getElementById('closePreviewModal')?.addEventListener('click', ()=>document.getElementById('printPreviewModal').classList.remove('active'));
-        document.getElementById('printNow')?.addEventListener('click', () => {
-            const printContents = document.getElementById('printPreviewContent').innerHTML;
-            const printWin = window.open();
-            printWin.document.write(printContents);
-            printWin.document.close();
-            printWin.print();
-        });
-        document.getElementById('downloadPdfFromPreview')?.addEventListener('click', async () => {
-            document.getElementById('printPreviewModal').classList.remove('active');
-            await generatePDF();
-        });
-        
-        // Initialize persistent counters and restore the saved estimate (if any)
-        counters = loadCounters();
 
-        const hadSaved = loadFromStorage();
+        // Initialize: counters, load saved estimate (archive first, then legacy), or create fresh.
+        counters = loadCounters();
+        initStructure();
+
+        function loadFromLegacyKey() {
+            const saved = localStorage.getItem('halder_estimate');
+            if(!saved) return false;
+            try {
+                const data = JSON.parse(saved);
+                applyDataToForm(data);
+                return true;
+            } catch(e) { return false; }
+        }
+
+        let hadSaved = false;
+        // Prefer archive (current estimate number) if present
+        const currentEst = getCurrentEstNo();
+        if (currentEst) {
+            const archive = loadArchive();
+            if (archive[currentEst]) {
+                applyDataToForm(archive[currentEst]);
+                document.getElementById('estNo').value = currentEst;
+                hadSaved = true;
+            }
+        }
+        if (!hadSaved) hadSaved = loadFromLegacyKey();
 
         if (hadSaved) {
-            // Reopened existing estimate — preserve assigned numbers
+            // Preserve assigned estimate number + sync counter
             const savedEstNo = document.getElementById('estNo').value.trim();
-            if (savedEstNo) {
-                syncEstimateCounter(savedEstNo);
-            } else {
-                // Legacy/blank estimate number — assign a new one
-                document.getElementById('estNo').value = nextEstimateNumber();
-            }
+            if (savedEstNo) syncEstimateCounter(savedEstNo);
+            else document.getElementById('estNo').value = nextEstimateNumber();
             const savedPoNo = document.getElementById('poNumber').value.trim();
             if (savedPoNo) syncPOCounter(savedPoNo);
         } else {
-            // Brand-new estimate — assign first sequential number and today's date
+            // Brand-new estimate — first sequential number + today's date
             setNewEstimateDefaults();
         }
 
-        // Always derive Valid Until from Estimate Date
         recalcValidUntil();
-
         renderEditor();
         updatePreview();
         setTimeout(() => showToast('Halder & Co. Estimate System Ready', 'info'), 1000);
