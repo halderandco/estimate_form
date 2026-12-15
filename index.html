@@ -951,6 +951,52 @@
             .page-footer { padding: 16px 12px; }
         }
 
+        /* ============================================
+           MOBILE EXPORT PREVIEW SCALING
+           (only affects the Export → Preview modal on
+           small viewports; desktop presentation is
+           left completely untouched)
+           ============================================ */
+        #printPreviewScaler {
+            width: 100%;
+        }
+        @media (max-width: 768px) {
+            #printPreviewModal {
+                padding: 6px;
+            }
+            #printPreviewModal .export-modal {
+                width: 100% !important;
+                max-width: 100% !important;
+                max-height: 95vh !important;
+                padding: 10px 8px !important;
+                border-radius: 12px !important;
+                overflow-x: hidden;
+            }
+            #printPreviewScaler {
+                overflow: hidden;
+                position: relative;
+                width: 100%;
+                border-radius: 6px;
+                background: #ffffff;
+            }
+            #printPreviewScaler #printPreviewContent {
+                transform-origin: top left;
+                position: relative;
+                will-change: transform;
+            }
+            #printPreviewScaler .print-content {
+                margin: 0;
+            }
+            #printPreviewModal .export-modal > div:last-child {
+                margin-top: 12px !important;
+            }
+            #printPreviewModal .export-modal > div:last-child .btn {
+                padding: 9px 18px;
+                font-size: 13px;
+                margin: 0 4px;
+            }
+        }
+
         /* Print styles */
         @media print {
             .form-panel, .controls, .modal-overlay, .toast, .no-print, .page-footer { display: none !important; }
@@ -1214,7 +1260,7 @@
     </div>
 </div>
 <!-- Print Preview Modal -->
-<div class="modal-overlay" id="printPreviewModal"><div class="export-modal" style="max-width:800px; width:90%; max-height:90vh; overflow:auto;"><div id="printPreviewContent"></div><div style="text-align:center; margin-top:20px;"><button class="btn btn-primary" id="doPrintBtn">Print</button> <button class="btn btn-secondary" id="closePrintPreviewBtn">Close</button></div></div></div>
+<div class="modal-overlay" id="printPreviewModal"><div class="export-modal" style="max-width:800px; width:90%; max-height:90vh; overflow:auto;"><div id="printPreviewScaler"><div id="printPreviewContent"></div></div><div style="text-align:center; margin-top:20px;"><button class="btn btn-primary" id="doPrintBtn">Print</button> <button class="btn btn-secondary" id="closePrintPreviewBtn">Close</button></div></div></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
@@ -2704,11 +2750,69 @@
             exportModal.classList.remove('active');
         }
 
+        // ---------- MOBILE EXPORT PREVIEW SCALING ----------
+        // On small viewports, the preview document is laid out at a fixed
+        // virtual width (matching the desktop design) and then uniformly
+        // scaled down so that every element, alignment, margin, typography
+        // and proportion renders identically to the desktop/print version.
+        function applyMobilePreviewScaling() {
+            const scaler = document.getElementById('printPreviewScaler');
+            const content = document.getElementById('printPreviewContent');
+            if (!scaler || !content) return;
+
+            // Reset any previous scaling so measurements are accurate
+            content.style.transform = '';
+            content.style.width = '';
+            scaler.style.height = '';
+
+            const availWidth = scaler.getBoundingClientRect().width;
+            if (!availWidth || availWidth <= 0) return;
+
+            // Virtual design width used by the print/PDF layout
+            const virtualWidth = 760;
+
+            // If the available width is already wide enough for the natural
+            // document layout, do not scale (desktop / large tablet path).
+            if (availWidth >= virtualWidth) {
+                return;
+            }
+
+            // Lay the document out at the virtual width first…
+            content.style.width = virtualWidth + 'px';
+            content.style.transformOrigin = 'top left';
+
+            // …measure its true layout height at that width…
+            const contentHeight = content.scrollHeight;
+
+            // …then scale uniformly to fit the available width.
+            const scale = availWidth / virtualWidth;
+            content.style.transform = 'scale(' + scale + ')';
+
+            // Constrain the wrapper to the scaled visual height so the modal
+            // scrolls correctly and no awkward whitespace remains.
+            scaler.style.height = Math.ceil(contentHeight * scale) + 'px';
+        }
+
+        // Re-apply scaling when the viewport changes while the preview is open
+        window.addEventListener('resize', () => {
+            const previewModal = document.getElementById('printPreviewModal');
+            if (previewModal && previewModal.classList.contains('active')) {
+                applyMobilePreviewScaling();
+            }
+        });
+
         function showPreview() {
             const previewModal = document.getElementById('printPreviewModal');
             const contentHtml = generatePrintPreviewHTML();
             document.getElementById('printPreviewContent').innerHTML = contentHtml;
             previewModal.classList.add('active');
+
+            // Apply mobile scaling after the modal is visible so measurements
+            // are correct (desktop path is a no-op).
+            requestAnimationFrame(() => {
+                applyMobilePreviewScaling();
+            });
+
             document.getElementById('doPrintBtn').onclick = () => {
                 const win = window.open('', '_blank');
                 win.document.write(wrapPrintHtml(contentHtml) + `
